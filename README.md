@@ -10,7 +10,7 @@ See the owners manual here [https://jroal.github.io/701display/OWNERS_MANUAL](ht
 
 ## CAN Hardware
 
-I used this hardware: [https://docs.waveshare.com/ESP32-S3-Touch-LCD-4.3B](https://docs.waveshare.com/ESP32-S3-Touch-LCD-4.3B) to get started. However, longer tem this project will likely go to headless hardware and use mobile apps for the display. 
+I used this hardware: [https://docs.waveshare.com/ESP32-S3-Touch-LCD-4.3B](https://docs.waveshare.com/ESP32-S3-Touch-LCD-4.3B) to get started. However, longer term this project will likely go to headless hardware and use mobile apps for the display. New display features will be added to the Android app and may not be added to the ESP32 display features.
 
 I used Visual Studio Code for an IDE: [https://code.visualstudio.com/](https://code.visualstudio.com/) 
 
