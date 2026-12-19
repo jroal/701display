@@ -2,11 +2,13 @@
 
 # Project Overview
 
-This project uses an ESP32-S3 module and Android UI device as a secondary display for a Husqvarna 701 Enduro (Euro 5) motorcycle. My motorcycle is a 2023 USA version Husqvarna 701 Enduro. This should also work on other KTM LC4 equipped motorcycles (KTM 690, GasGas 700) with the Bosch 9.1 MP CAN bus network / Keihin ECU platform and Euro 5 OBD connector:
+This project uses an ESP32-S3 module and Android UI device as a secondary display for a Husqvarna 701 Enduro (Euro 4, white connecter) motorcycle. My motorcycle is a 2023 USA version Husqvarna 701 Enduro. This should also work on other KTM LC4 equipped motorcycles (KTM 690, GasGas 700) with the Bosch 9.1 MP CAN bus network / Keihin ECU platform and Euro 4 OBD connector:
 
 - GasGas 700: Every model year made (2022+). (needs testing)
 - KTM 690: 2021 and newer. (needs testing)
-- Husqvarna 701: 2021 and newer. (developed and tested on this)   
+- Husqvarna 701: 2021 and newer. (developed and tested on this)
+
+Note: Euro 5 OBD motorcycles should also work but the OBD connector is different so that would need to be changed. 2020 and earlier models may work but this needs more investigation.
 
 **The main feature of this project is the virtual fuel gauge, fuel economy, and fuel range display**. This display adds a gear indicator, RPM bar graph and display, engine coolant temperature, fuel range and fuel economy. It estimates remaining fuel by a manual reset at fill-up and then subtracting off the fuel consumed by the engine which it reads from CAN using UDS. 
 
