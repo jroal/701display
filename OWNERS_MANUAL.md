@@ -1,6 +1,6 @@
 # Husky 701 Display – Owner's Manual
 
-Secondary display and virtual fuel computer for the Husqvarna 701 Enduro (Euro 5). It reads the motorcycle's CAN bus through the OBD port and shows fuel, range, economy, gear, RPM, coolant temperature, ABS mode and side-stand state.
+Secondary display and virtual fuel computer for the Husqvarna 701 Enduro (Euro 4). It reads the motorcycle's CAN bus through the OBD port and shows fuel, range, economy, gear, RPM, coolant temperature, ABS mode and side-stand state.
 
 > **Safety:** This is an experimental secondary display. It does not replace the factory dash or fuel warning light. Never operate or adjust it while riding. See the disclaimer in [README.md](README.md) and below.
 
@@ -38,7 +38,7 @@ The Android app (a phone or motorcycle tablet) shows the same dashboard as the 4
 
 ## 2. What you need
 
-- Motorcycle: Husqvarna 701 Enduro, Euro 5 (developed on a 2023 US model). The ABS ECU must be working, because the display needs data from both the engine and ABS ECUs.
+- Motorcycle: Husqvarna 701 Enduro, Euro 4 (developed on a 2023 US model). The ABS ECU must be working, because the display needs data from both the engine and ABS ECUs.
 - One of the ESP32 boards above.
 - Power (12 V switched), ground, and the two CAN wires from the bike's OBD/diagnostic port. A T-harness lets other devices (scan tool, cruise control) stay connected.
 - Display build: a coin cell battery for the real-time clock. It is required for the ESP32 clock and for data logs. Optionally, a microSD card for data and error logs.
@@ -81,7 +81,7 @@ The OBD connector pinout and wiring diagram is shown below. This is for the head
 
 You can make a T harness that leaves an OBD plug available for a scan tool or other devices to use. Optionally, you can simply connect the ESP32 as shown in the wiring diagram above. 
 
-The connector is a Sumitomo HM 090. You can find kits on [Amazon](https://www.amazon.com/dp/B0FCLJP2ZY) or many other retailers.
+The Euro 4 connector is a Sumitomo HM 090. You can find kits on [Amazon](https://www.amazon.com/dp/B0FCLJP2ZY) or many other retailers.
 
 > Connecting third-party devices to the diagnostic bus carries risk. Double-check polarity and pin assignments before powering up. Use a voltmeter to confirm power and ground is around 12VDC (positive). A high-impedance (digital) voltmeter can also be used to confirm CAN hi and low by connecting the voltmeter leads to the 2 CAN wires. It should read about 2.5VDC positive. If it shows negative then the positive lead is on the CAN low wire. 
 
