@@ -2,7 +2,7 @@
 
 ## 1. Scope and evidence
 
-This report documents the reverse engineering performed for the 2023 US Husqvarna 701 (Euro 4) motorcycle CAN bus. The implementation is for a 500 kbit/s bus in the project firmware and uses standard two-byte CAN addressing with eight-byte data frames.
+This report documents the reverse engineering performed for the 2023 US Husqvarna 701 (Euro 4) motorcycle CAN bus. The implementation uses a 500 kbit/s bus and standard 11-bit CAN identifiers, generally with eight-byte data frames.
 
 Evidence used:
 
@@ -14,7 +14,7 @@ Evidence used:
 - CAN capture files: [`Logs/`](../Logs/)
 - Runtime evidence: [`Logs/error.txt`](../Logs/error.txt)
 
-At the time this report was compiled, the captures contain 12,534,929 CAN rows across 105 capture CSVs and 244 distinct CAN identifiers. The capture inventory includes 105 files from normal capture modes and older capture sets. It is not a complete DBC/database of every vehicle module. Most IDs in this repository are recorded but have no confirmed signal definition.
+The inventory in section 6 examines all 135 `CAN*.csv` files under `Logs/`: 12,534,928 complete rows and 244 distinct numeric identifiers. One additional row is truncated and excluded. The 244 are **CAN identifiers, not 244 parameters**: many are diagnostic sweep transmissions, and one frame can carry several signals. The captures use different logging filters and do not form a complete DBC/database.
 
 All CAN byte positions below use zero-based indexing. Values described as `unverified` or `not decoded` are not supported by OEM documentation in this repository.
 
@@ -22,10 +22,10 @@ All CAN byte positions below use zero-based indexing. Values described as `unver
 
 | Area | Decoded/defined parameters | Derived or partly decoded parameters | Not decoded |
 |---|---|---|---|
-| Engine UDS/OBD-II | Coolant temperature, RPM, vehicle speed, MAP, IAT | Fuel consumption, fuel remaining, fuel percent, fuel economy/range | Most raw engine frames and any unidentified PIDs |
+| Engine OBD-II Mode 01 | Coolant temperature, RPM, vehicle speed, MAP, IAT decoded in firmware; additional standardized PID responses observed | Fuel consumption, fuel remaining, fuel percent, fuel economy/range | Most raw engine frames; additional PID responses not decoded by firmware |
 | ABS-related periodic frames | Front-wheel speed, ABS mode/on/off-road, gear, side stand | Distance traveled, ABS `moving` condition | ABS OFF reliable signal, most bytes in 0x120-0x129, 0x12C, 0x12E, and other ABS/engine IDs |
 | Off-road ABS control | 0x300 activation request format and timing | — | ABS 0x300 full protocol beyond activation payload |
-| Other captures | CAN traffic identity/occurrence | — | 230+ observed IDs not intentionally mapped |
+| Other captures | CAN traffic identity/occurrence, including diagnostic probes | — | Most received periodic frame payloads remain unmapped |
 
 ## 3. Engine data
 
@@ -270,7 +270,7 @@ mode = (data[2] & 0x01) ? off-road : on
 
 The 0x12A decoder is in [`src/main.cpp:1126`](../src/main.cpp:1126).
 
-In captures, 0x12A has 527,365 frames across 105 capture CSVs.
+In captures, 0x12A has 527,365 frames across 105 capture CSVs; its observed average rate is 20.00 Hz (section 6).
 
 ### 4.4 Former ABS-OFF inference
 
@@ -391,79 +391,106 @@ Protocol details are maintained in [`Docs/BLE_Protocol.md`](BLE_Protocol.md).
 
 ## 6. Observed CAN IDs and decode status
 
-### 6.1 Actively or partly decoded
+### 6.1 How to read the tables
 
-| CAN ID | System | Parameter(s) | Status |
-|---|---|---|---|
-| `0x300` | ABS activation | Off-road activation request | Payload/value known; full protocol unknown |
-| `0x540` | Engine/ABS or instrument side | Gear; side stand | Gear partially decoded, side stand empirically confirmed |
-| `0x541` | Unknown/possibly companion frame | Unknown | Not decoded |
-| `0x129` | ABS | Former ABS-OFF bit attempted | Rejected; no active decoder |
-| `0x12A` | ABS | Off-road mode bit | Decoded |
-| `0x12B` | ABS | Front/rear wheel data | Front 16-bit value fitted, rear bytes not used |
-| `0x7DF` | Diagnostic request | Broadcast UDS request | Defined |
-| `0x7E8-0x7EF` | Engine diagnostic | UDS response/PID | Response and five PIDs defined |
+**Yes:** the captures contain standard Mode 01 responses beyond the five PIDs decoded by the firmware. A PID is the byte *inside* a diagnostic message; its numerical resemblance to a CAN identifier does not identify a signal in a periodic frame. All positive Mode 01 responses found here use response CAN ID `0x7EA`, with `41 <PID>` in bytes 1-2. The table below lists every observed PID, not just the implemented ones.
 
-### 6.2 High-volume observed IDs that remain unimplemented
+Rates in both tables are **observed averages in Hz**, not guaranteed bus rates or configured poll rates. For each identifier/direction or response PID, the rate is `1000 × sum(count - 1) / sum(last timestamp - first timestamp)` over individual files with at least two records and a positive span; timestamps are milliseconds. Single records contribute to counts but not rates. Inter-file gaps are excluded; gaps within a file are included. Diagnostic sweep rates describe polling in that capture, not spontaneous broadcast rates. Filtering, dropped frames, and changing capture conditions can bias these averages.
 
-The following IDs have many frames in the captures but are not assigned a parameter in firmware:
+The CSV `extended=1` is used by these captures to mark locally logged TX, including attempted diagnostic probes; it does not mean these rows prove that 29-bit messages were sent or successfully transmitted. `RX` below means `extended=0`. Regular firmware Mode 01 requests are not necessarily logged. The single truncated row in [`CAN10092026_1015_1.csv`](../Logs/old/CAN10092026_1015_1.csv) is excluded, explaining why the `0x12E` total is one lower than in the earlier report.
 
-| CAN ID | Frames | Capture files | Status |
-|---|---:|---:|---|
-| `0x120` | 1,315,958 | 105 | Not decoded |
-| `0x121` | 1,315,951 | 105 | Not decoded |
-| `0x128` | 1,318,254 | 105 | Not decoded |
-| `0x129` | 1,315,942 | 105 | ABS OFF hypothesis rejected |
-| `0x12C` | 65,097 | 46 | Not decoded |
-| `0x12E` | 325,557 | 46 | Not decoded |
-| `0x174` | 651,148 | 46 | Not decoded |
-| `0x178` | 651,147 | 46 | Not decoded |
-| `0x17C` | 651,142 | 46 | Not decoded |
-| `0x290` | 651,150 | 46 | Not decoded |
-| `0x450` | 130,230 | 46 | Not decoded |
-| `0x540` | 263,202 | 105 | Gear/side stand partly decoded |
-| `0x541` | 263,081 | 105 | Not decoded |
-| `0x550` | 130,231 | 46 | Not decoded |
-| `0x5A0` | 65,102 | 46 | Not decoded |
+### 6.2 Mode 01 responses observed on `0x7EA`
 
-These counts are capture-aggregate observations, not necessarily distinct real vehicle signals or sample counts per second.
+`A`, `B`, etc. are data bytes starting at CAN byte 3; `A:B` means `256 × A + B`. The five **firmware** rows are actively polled and decoded; the other rows were observed in the diagnostic sweep in [`CAN10092026_1149.csv`](../Logs/old/CAN10092026_1149.csv), but are not currently decoded by the firmware. A standard definition and an observed response do not independently validate sensor accuracy or physical interpretation on this motorcycle. PID names and basic formulas follow the public [Mode 01 PID reference](https://en.wikipedia.org/wiki/OBD-II_PIDs).
 
-### 6.3 Additional observed periodic IDs
+| PID | Standard meaning / interpretation | Standard value or encoding | Firmware | Responses | Files | Observed Hz |
+|---|---|---|---|---:|---:|---:|
+| `0x00` | Supported PIDs `0x01-0x20` | Bitmap | Not decoded | 6 | 1 | 0.029 |
+| `0x01` | Monitor status since DTC clear | MIL, DTC count and readiness bits | Not decoded | 6 | 1 | 0.029 |
+| `0x02` | Freeze-frame DTC, commonly defined for Mode 02 | Two-byte DTC; Mode 01 meaning unconfirmed | Not decoded | 5 | 1 | 0.023 |
+| `0x03` | Fuel system status | Two enumerated status bytes | Not decoded | 6 | 1 | 0.029 |
+| `0x04` | Calculated engine load | `100 × A / 255` % | Not decoded | 6 | 1 | 0.029 |
+| `0x05` | Coolant temperature | `A - 40` °C | Decoded | 26,635 | 104 | 1.011 |
+| `0x06` | Short-term fuel trim, bank 1 | `100 × A / 128 - 100` % | Not decoded | 6 | 1 | 0.029 |
+| `0x0B` | Intake manifold absolute pressure | `A` kPa | Decoded | 42,191 | 85 | 1.704 |
+| `0x0C` | Engine speed | `A:B / 4` rpm | Decoded | 103,460 | 104 | 3.929 |
+| `0x0D` | Vehicle speed | `A` km/h | Decoded | 45,108 | 104 | 1.713 |
+| `0x0E` | Ignition timing advance | `A / 2 - 64` degrees | Not decoded | 3 | 1 | 0.029 |
+| `0x0F` | Intake air temperature | `A - 40` °C | Decoded | 23,787 | 85 | 0.961 |
+| `0x11` | Throttle position | `100 × A / 255` % | Not decoded | 5 | 1 | 0.023 |
+| `0x12` | Commanded secondary air status | Enumerated status | Not decoded | 6 | 1 | 0.029 |
+| `0x13` | Oxygen sensors present | Sensor bitmap | Not decoded | 6 | 1 | 0.029 |
+| `0x14` | Oxygen sensor 1 voltage / short-term trim | `A / 200` V; `100 × B / 128 - 100` %, if `B != 0xFF` | Not decoded | 4 | 1 | 0.018 |
+| `0x1C` | OBD standards claimed | Enumerated standard | Not decoded | 6 | 1 | 0.029 |
+| `0x20` | Supported PIDs `0x21-0x40` | Bitmap | Not decoded | 3 | 1 | 0.012 |
+| `0x21` | Distance with MIL on | `A:B` km | Not decoded | 5 | 1 | 0.029 |
+| `0x2E` | Commanded evaporative purge | `100 × A / 255` % | Not decoded | 6 | 1 | 0.029 |
+| `0x33` | Barometric pressure | `A` kPa | Not decoded | 6 | 1 | 0.029 |
+| `0x40` | Supported PIDs `0x41-0x60` | Bitmap | Not decoded | 6 | 1 | 0.029 |
+| `0x41` | Monitor status this drive cycle | Readiness bits | Not decoded | 5 | 1 | 0.023 |
+| `0x42` | Control module voltage | `A:B / 1000` V | Not decoded | 6 | 1 | 0.029 |
+| `0x45` | Relative throttle position | `100 × A / 255` % | Not decoded | 6 | 1 | 0.029 |
+| `0x51` | Fuel type | Enumerated fuel type | Not decoded | 5 | 1 | 0.023 |
+| `0x5A` | Relative accelerator pedal position | `100 × A / 255` % | Not decoded | 5 | 1 | 0.029 |
+| `0x5D` | Fuel injection timing | `A:B / 128 - 210` degrees | Not decoded | 6 | 1 | 0.029 |
+| `0x60` | Supported PIDs `0x61-0x80` | Bitmap | Not decoded | 6 | 1 | 0.029 |
+| `0x6C` | Commanded throttle actuator control and relative throttle position | Five-byte structured response | Not decoded | 6 | 1 | 0.029 |
 
-The capture inventory also contains periodic or experimental traffic in these ranges:
+The ECU's observed supported-PID responses are `00: FC 3E F0 11`, `20: 80 04 20 01`, `40: C8 00 80 49`, and `60: 00 10 00 00`. They advertise the PID numbers in the table, including the continuation bitmap PIDs. The `0x02` positive response and advertised bit are evidence of this ECU's behavior, but Mode 01 interpretation is not assumed because references differ on its applicability. The request sweep itself was logged as TX; missing or unsuccessful responses must not be interpreted as a complete support test. In particular, the `0x0E` and `0x20` rates above are based on only three responses each.
 
-- Engine/UDS: `0x700-0x75F`, `0x7C0-0x7DF`, `0x7E9`, `0x7EA`
-- Diagnostic functional/request traffic: `0x7DF`
-- Other lower-priority periodic IDs: `0x12A`, `0x12B`, `0x300`, `0x540`, `0x541`
+### 6.3 Complete observed CAN identifier inventory
 
-The `0x700-0x75F` and `0x7C0-0x7DF` groups were primarily generated by diagnostic PID sweeps and are 16-frame TX observations in one capture. They do not represent 16 separate confirmed response parameters.
+Each numeric ID observed in a complete row is covered below. A range denotes **every individual ID in that range**, with the stated count and rate applying to each ID, not the range total. Multiple rows for the same ID separate received traffic from logged TX attempts. Rates for diagnostic groups are averages across their active spans, including pauses between sweeps.
 
-No parameter mapping exists in the repository for these IDs. A CAN ID can exist in captures and still be:
+| CAN ID | Direction | Recorded frames | Files | Observed Hz | Known meaning / status |
+|---|---|---:|---:|---:|---|
+| `0x120` | RX | 1,315,958 | 105 | 49.902 | Unknown |
+| `0x121` | RX | 1,315,951 | 105 | 49.902 | Unknown |
+| `0x128` | RX | 1,318,254 | 105 | 49.989 | Unknown |
+| `0x129` | RX | 1,315,942 | 105 | 49.901 | ABS-OFF hypothesis rejected |
+| `0x12A` | RX | 527,365 | 105 | 19.998 | ABS off-road mode, byte 2 bit 0; remaining bits unknown |
+| `0x12B` | RX | 2,636,606 | 105 | 99.981 | Front-wheel speed fitted from bytes 0-1; rear-wheel interpretation unverified |
+| `0x12C` | RX | 65,097 | 46 | 9.998 | Unknown |
+| `0x12E` | RX | 325,556 | 46 | 49.996 | Unknown |
+| `0x174` | RX | 651,148 | 46 | 99.995 | Unknown |
+| `0x178` | RX | 651,147 | 46 | 99.995 | Unknown |
+| `0x17C` | RX | 651,142 | 46 | 99.994 | Unknown |
+| `0x290` | RX | 651,150 | 46 | 99.995 | Unknown |
+| `0x300` | RX | 1,008 | 10 | 10.000 | Off-road activation payload known; full protocol unknown |
+| `0x300` | Logged TX | 1,306 | 13 | 10.000 | Project off-road activation request |
+| `0x450` | RX | 130,230 | 46 | 19.999 | Unknown |
+| `0x540` | RX | 263,202 | 105 | 9.980 | Gear and side stand partly decoded; other bytes unknown |
+| `0x541` | RX | 263,081 | 105 | 9.976 | Unknown |
+| `0x550` | RX | 130,231 | 46 | 19.999 | Unknown |
+| `0x5A0` | RX | 65,102 | 46 | 9.999 | Unknown |
+| `0x700-0x73F` | Logged TX | 16 each | 1 | 0.129 each | Diagnostic sweep attempts; no mapped vehicle parameter |
+| `0x740` | Logged TX | 4,648 | 2 | 8.901 | Diagnostic probes/sweeps; not a periodic vehicle signal |
+| `0x741-0x7DE` | Logged TX | 16 each | 1 | 0.129 each | Diagnostic sweep attempts; no mapped vehicle parameter |
+| `0x755` | RX | 1 | 1 | — | Unknown; one received frame |
+| `0x760` | RX | 4,367 | 2 | 8.362 | Diagnostic traffic observed; payload not mapped to a vehicle signal |
+| `0x7DF` | Logged TX | 1,552 | 2 | 5.320 | Diagnostic probes, including Mode 01 requests |
+| `0x7E9` | RX | 15 | 1 | 0.121 | Diagnostic positive/negative service replies, not Mode 01 PIDs |
+| `0x7EA` | RX | 241,317 | 104 | 9.167 | Mode 01 responses; individual PID rates in section 6.2 |
 
-- another module's status frame,
-- a duplicate or redundant copy,
-- diagnostic TX traffic,
-- a checksum or sequence field,
-- a manufacturer/private frame,
-- or a signal whose meaning cannot be inferred without controlled tests.
+The sweep range also includes `0x755` and `0x760` as TX; their separate RX rows do not establish that the sweep requests and those RX frames are matched. The `0x7EA` frame rate is the combined rate of all observed PIDs, not the rate of any one measurement.
 
 ## 7. Undefined or unconfirmed parameters
 
 The following items are not considered decoded by this repository:
 
 The standard SAE J1979 Mode 01 PIDs below describe diagnostic requests, not mappings
-of periodic CAN frames. A defined PID does not establish that this motorcycle supports
-it. Supported-PID bitmaps can be requested using `0x00`, `0x20`, and `0x40`. A dash
-means no related standard PID is listed here.
+of periodic CAN frames. Section 6.2 distinguishes responses actually observed from
+related standard PIDs not observed in the captures. A dash means no related standard
+PID is listed here.
 
 | Parameter/area | Evidence | Current status | Related standard Mode 01 PID |
 |---|---|---|---|
-| Throttle position | No `0x11` PID polling in implementation | Not found/decoded | `0x11` throttle position |
-| Engine load | No Mode 01 `0x04` PID polling | Not found/decoded | `0x04` calculated engine load |
+| Throttle position | `0x11`, `0x45`, and `0x6C` responses observed in sweep | Standard meanings; not decoded by firmware | `0x11`, `0x45`, `0x6C` |
+| Engine load | `0x04` response observed in sweep | Standard meaning; not decoded by firmware | `0x04` calculated engine load |
 | Fuel level sender | No direct CAN/DTC mapping | Not decoded | `0x2F` fuel tank level input |
 | Fuel pressure | No direct PID mapping | Not decoded | `0x0A` fuel pressure; `0x22`/`0x23` fuel rail pressure |
-| Fuel injection volume/timing | No direct PID mapping | Not decoded | `0x5D` injection timing; `0x5E` engine fuel rate, not injection volume per stroke |
-| Battery voltage | No decoded CAN PID or frame | Not decoded | `0x42` control module voltage, which may differ from battery voltage |
+| Fuel injection volume/timing | `0x5D` response observed in sweep; injection volume not mapped | Timing defined by standard, not decoded by firmware | `0x5D` injection timing; `0x5E` engine fuel rate, not injection volume per stroke |
+| Battery voltage | `0x42` response observed in sweep | Control module voltage not decoded by firmware; battery voltage not established | `0x42` control module voltage, which may differ from battery voltage |
 | Oil temperature/pressure | No decoded CAN PID or frame | Not decoded | `0x5C` engine oil temperature |
 | Lean angle | No decoded CAN PID or frame | Not decoded | — |
 | Brake switch/pressure | No confirmed frame or bit | Not decoded | — |
@@ -472,7 +499,7 @@ means no related standard PID is listed here.
 | Traction control | No decoded CAN PID or frame | Not decoded | — |
 | Gear sensor raw alternate values | `0x540` byte 3 is used; full frame remains unknown | Partially decoded | — |
 | Clutch switch | No confirmed frame or bit | Not decoded | — |
-| Lambda/O2 sensor | No PID polling | Not decoded | `0x14`–`0x1B` oxygen sensor voltage/trim; `0x24`–`0x2B` lambda/voltage |
+| Lambda/O2 sensor | `0x13` and `0x14` responses observed in sweep | Sensor bitmap and voltage/trim defined by standard, not decoded by firmware; lambda not observed | `0x14`–`0x1B` oxygen sensor voltage/trim; `0x24`–`0x2B` lambda/voltage |
 | MAF | Project explicitly does not receive MAF | Not decoded | `0x10` MAF air flow rate |
 | RPM raw 0x540/other copies | Only PID `0x0C` is used | Not decoded for alternate frames | `0x0C` engine RPM, already used |
 | Speed raw 0x540/other copies | Only PID `0x0D` and `0x12B` are used | Not decoded for alternate frames | `0x0D` vehicle speed, already used |
@@ -506,7 +533,7 @@ These values should be treated as motorcycle- and calibration-dependent.
 
 ### Unknown
 
-- The majority of the 244 observed IDs.
+- The payload meanings of most received periodic IDs; the 244 numeric IDs also include logged diagnostic TX attempts.
 - OEM meaning for most bytes in 0x12B, 0x540, 0x541, 0x12A, and 0x129.
 - Most unknown IDs in 0x120-0x300 and other diagnostic ranges.
 
