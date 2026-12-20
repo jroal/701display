@@ -451,31 +451,36 @@ No parameter mapping exists in the repository for these IDs. A CAN ID can exist 
 
 The following items are not considered decoded by this repository:
 
-| Parameter/area | Evidence | Current status |
-|---|---|---|
-| Throttle position | No `0x11` PID polling in implementation | Not found/decoded |
-| Engine load | No Mode 01 `0x04` PID polling | Not found/decoded |
-| Fuel level sender | No direct CAN/DTC mapping | Not decoded |
-| Fuel pressure | No direct PID mapping | Not decoded |
-| Fuel injection volume/timing | No direct PID mapping | Not decoded |
-| Battery voltage | No decoded CAN PID or frame | Not decoded |
-| Oil temperature/pressure | No decoded CAN PID or frame | Not decoded |
-| Lean angle | No decoded CAN PID or frame | Not decoded |
-| Brake switch/pressure | No confirmed frame or bit | Not decoded |
-| ABS wheel sensor fault | No confirmed frame or bit | Not decoded |
-| ABS lamps or warning state | No decoded frame | Not decoded except requested off-road state |
-| Traction control | No decoded CAN PID or frame | Not decoded |
-| Gear sensor raw alternate values | `0x540` byte 3 is used; full frame remains unknown | Partially decoded |
-| Clutch switch | No confirmed frame or bit | Not decoded |
-| Lambda/O2 sensor | No PID polling | Not decoded |
-| MAF | Project explicitly does not receive MAF | Not decoded |
-| RPM raw 0x540/other copies | Only PID `0x0C` is used | Not decoded for alternate frames |
-| Speed raw 0x540/other copies | Only PID `0x0D` and `0x12B` are used | Not decoded for alternate frames |
-| Full ABS `0x129` frame | Byte 0 bit 3 tested and rejected | Not decoded |
-| Full ABS `0x12A` frame | Only byte 2 bit 0 used | Other bytes unknown |
-| Full wheel `0x12B` frame | Only bytes 0-1 used | Other bytes unknown |
-| Full side/gear `0x540` frame | Bytes 3-4 used | Other bytes unknown |
-| `0x541` and all high-volume unknown IDs | Captured but no controlled mapping | Not decoded |
+The standard SAE J1979 Mode 01 PIDs below describe diagnostic requests, not mappings
+of periodic CAN frames. A defined PID does not establish that this motorcycle supports
+it. Supported-PID bitmaps can be requested using `0x00`, `0x20`, and `0x40`. A dash
+means no related standard PID is listed here.
+
+| Parameter/area | Evidence | Current status | Related standard Mode 01 PID |
+|---|---|---|---|
+| Throttle position | No `0x11` PID polling in implementation | Not found/decoded | `0x11` throttle position |
+| Engine load | No Mode 01 `0x04` PID polling | Not found/decoded | `0x04` calculated engine load |
+| Fuel level sender | No direct CAN/DTC mapping | Not decoded | `0x2F` fuel tank level input |
+| Fuel pressure | No direct PID mapping | Not decoded | `0x0A` fuel pressure; `0x22`/`0x23` fuel rail pressure |
+| Fuel injection volume/timing | No direct PID mapping | Not decoded | `0x5D` injection timing; `0x5E` engine fuel rate, not injection volume per stroke |
+| Battery voltage | No decoded CAN PID or frame | Not decoded | `0x42` control module voltage, which may differ from battery voltage |
+| Oil temperature/pressure | No decoded CAN PID or frame | Not decoded | `0x5C` engine oil temperature |
+| Lean angle | No decoded CAN PID or frame | Not decoded | — |
+| Brake switch/pressure | No confirmed frame or bit | Not decoded | — |
+| ABS wheel sensor fault | No confirmed frame or bit | Not decoded | — |
+| ABS lamps or warning state | No decoded frame | Not decoded except requested off-road state | — |
+| Traction control | No decoded CAN PID or frame | Not decoded | — |
+| Gear sensor raw alternate values | `0x540` byte 3 is used; full frame remains unknown | Partially decoded | — |
+| Clutch switch | No confirmed frame or bit | Not decoded | — |
+| Lambda/O2 sensor | No PID polling | Not decoded | `0x14`–`0x1B` oxygen sensor voltage/trim; `0x24`–`0x2B` lambda/voltage |
+| MAF | Project explicitly does not receive MAF | Not decoded | `0x10` MAF air flow rate |
+| RPM raw 0x540/other copies | Only PID `0x0C` is used | Not decoded for alternate frames | `0x0C` engine RPM, already used |
+| Speed raw 0x540/other copies | Only PID `0x0D` and `0x12B` are used | Not decoded for alternate frames | `0x0D` vehicle speed, already used |
+| Full ABS `0x129` frame | Byte 0 bit 3 tested and rejected | Not decoded | — |
+| Full ABS `0x12A` frame | Only byte 2 bit 0 used | Other bytes unknown | — |
+| Full wheel `0x12B` frame | Only bytes 0-1 used | Other bytes unknown | — |
+| Full side/gear `0x540` frame | Bytes 3-4 used | Other bytes unknown | — |
+| `0x541` and all high-volume unknown IDs | Captured but no controlled mapping | Not decoded | — |
 
 ## 8. Reverse-engineering confidence and limitations
 
