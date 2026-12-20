@@ -667,16 +667,7 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
       }
       try {
         await _fuelResetsChannel.invokeMethod<void>('append', {'row': row});
-      } on PlatformException catch (e) {
-        debugPrint('Saving fuel reset failed: $e');
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(AppLocalizations.of(context).fuelResetLogFailed),
-            ),
-          );
-        }
-      } on MissingPluginException catch (e) {
+      } catch (e) {
         debugPrint('Saving fuel reset failed: $e');
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(

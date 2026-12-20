@@ -56,6 +56,13 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    // Ensures the content starts with the header and ends with a newline.
+    private fun withHeader(content: String, header: String): String {
+        if (content.isEmpty()) return header
+        val body = if (content.endsWith("\n")) content else content + "\n"
+        return if (content.lineSequence().first().trim() == header.trim()) body else header + body
+    }
+
     private fun appendRecord(row: String, result: MethodChannel.Result) {
         try {
             val header = "DateTimeUTC,FuelEconomyMPG,GallonsRemaining\n"
@@ -67,26 +74,39 @@ class MainActivity : FlutterActivity() {
                     collection, arrayOf(MediaStore.MediaColumns._ID), selection,
                     arrayOf("FuelResets.csv", relativePath), null
                 ) ?: throw IOException("Could not find FuelResets.csv")
-                val uri = cursor.use {
+                val existing = cursor.use {
                     if (cursor.moveToFirst()) {
                         android.content.ContentUris.withAppendedId(collection, cursor.getLong(0))
                     } else null
-                } ?: contentResolver.insert(collection, ContentValues().apply {
+                }
+                fun create() = contentResolver.insert(collection, ContentValues().apply {
                     put(MediaStore.MediaColumns.DISPLAY_NAME, "FuelResets.csv")
                     put(MediaStore.MediaColumns.MIME_TYPE, "text/csv")
                     put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath)
                 }) ?: throw IOException("Could not create FuelResets.csv")
-                val size = contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize }
-                    ?: throw IOException("Could not inspect FuelResets.csv")
-                contentResolver.openOutputStream(uri, "wa")?.bufferedWriter(Charsets.UTF_8)?.use {
-                    if (size == 0L) it.write(header)
-                    it.write(row)
+
+                // A MediaStore row can outlive its file (deleted outside the app); recreate it.
+                fun readText(uri: android.net.Uri): String? = try {
+                    contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                } catch (e: java.io.FileNotFoundException) {
+                    null
+                }
+
+                var uri = existing ?: create()
+                var content = if (existing == null) "" else readText(uri)
+                if (content == null) {
+                    contentResolver.delete(uri, null, null)
+                    uri = create()
+                    content = ""
+                }
+                contentResolver.openOutputStream(uri, "wt")?.bufferedWriter(Charsets.UTF_8)?.use {
+                    it.write(withHeader(content, header) + row)
                 } ?: throw IOException("Could not open FuelResets.csv")
             } else {
                 @Suppress("DEPRECATION")
                 val file = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "FuelResets.csv")
-                val empty = !file.exists() || file.length() == 0L
-                file.appendText((if (empty) header else "") + row, Charsets.UTF_8)
+                val content = if (file.exists()) file.readText(Charsets.UTF_8) else ""
+                file.writeText(withHeader(content, header) + row, Charsets.UTF_8)
             }
             result.success(null)
         } catch (e: IOException) {
