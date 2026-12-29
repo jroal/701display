@@ -16,6 +16,10 @@ In November 2026 an ABS off-road mode feature was added. This feature allows the
 
 <img width="799" height="476" alt="ESP32_43b_Emulator" src="https://github.com/user-attachments/assets/a35310a3-be32-482c-b272-e6d41821409f" />
 
+Optional tablet style display UI.
+<img width="1024" height="600" alt="Screenshot_1798562950" src="https://github.com/user-attachments/assets/e12d263e-e742-4ba5-b795-b921566478d3" />
+
+
 
 **See the owners manual here [https://jroal.github.io/701display/OWNERS_MANUAL](https://jroal.github.io/701display/OWNERS_MANUAL)**
 
