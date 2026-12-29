@@ -134,6 +134,8 @@ On first launch, allow the Bluetooth ("Nearby devices") permission when asked. I
 
 The 4.3" display and the default Android phone layout show the same layout. In the app, Settings also offers a tablet layout for a 7-inch landscape screen, with round speed, RPM and coolant gauges. It retains the fuel, gear, economy, range, status and control functions below.
 
+In the tablet layout, the coolant gauge is on the left with a large **GEAR** readout (`N`, `1`–`6`) below it. The speed and RPM gauges sit side by side, with economy and range underneath them. The fuel bar, **Reset** and remaining fuel run along the top, and side stand, ABS, the off-road ABS switch and **CAN** run along the bottom. Speed reads 0–120 mph (0–200 km/h). The Android navigation bar stays visible.
+
 The tablet coolant gauge is blue below 160 °F, green from 160 °F, yellow from 225 °F and red from 240 °F. The thresholds remain the same when metric units are selected. Speed uses the front wheel when available, otherwise OBD speed; `--` means speed is unavailable. Speed requires protocol 4 firmware. The speed and temperature gauges are supplementary and should not replace the motorcycle's factory instruments.
 
 | Element | Location | Meaning |

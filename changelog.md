@@ -16,4 +16,4 @@ This change log highlights some of the more significant changes as the project e
 
 - November 18, 2026 Android app version 7 (1.2.1): Added a feature to save the date/time, mpg, and fuel remaining when the reset button is pressed and fuel is reset. This can be used to track fuel economy and fuel fill information. No changes were made to the ESP32.
 
-- December 29, 2026 Android app version 9 (1.3.0), ESP32 firmware 1.2.0, BLE protocol 4: Added an optional tablet dashboard for 7" landscape screens with round coolant temperature, speed and RPM gauges. Added vehicle speed to the BLE protocol (front wheel speed, falling back to OBD speed). Added a demo entry point that drives the dashboard with simulated data in an emulator.
+- December 29, 2026 Android app version 9 (1.3.0), ESP32 firmware 1.2.0, BLE protocol 4: Added an optional tablet dashboard for 7" landscape screens with round coolant temperature, speed and RPM gauges and a large gear indicator. Added vehicle speed to the BLE protocol (front wheel speed, falling back to OBD speed). Added a demo entry point that drives the dashboard with simulated data in an emulator.
