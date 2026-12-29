@@ -6,6 +6,11 @@ This project uses an ESP32-S3 4.3inch Capacitive Touch LCD Development Board Typ
 
 <img width="798" height="477" alt="image" src="https://github.com/user-attachments/assets/3367fc76-76ad-4862-9556-7ac19bd87313" />
 
+There is also a tablet display option, optimized for the Carpuride 702 Plus 7" display.
+
+<img width="1024" height="600" alt="Screenshot_1798562950" src="https://github.com/user-attachments/assets/62a6ea08-744e-4480-b771-136f56c109cf" />
+
+
 See the owners manual here [https://jroal.github.io/701display/OWNERS_MANUAL](https://jroal.github.io/701display/OWNERS_MANUAL)
 
 ## CAN Hardware
