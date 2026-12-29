@@ -20,10 +20,13 @@ The firmware version (`FIRMWARE_VERSION`, same header; shared by the `43b` and `
 | 1 | Initial 12-byte telemetry; commands 0x01-0x03 |
 | 2 | Adds Info characteristic; telemetry layout unchanged |
 | 3 | Adds command `0x04` (add fuel); telemetry layout unchanged |
+| 4 | Adds vehicle speed to telemetry |
 
 The Info value is ASCII `fw=<firmware>;proto=<protocol>;build=<43b|headless>`. The app shows it, with its own version, under Settings → About. The 43b display shows firmware and protocol versions when the CAN label is tapped; the headless build relies on the app.
 
-## Telemetry packet (12 bytes, little-endian)
+## Telemetry packet (little-endian)
+
+Protocols 1–3 use 12 bytes; protocol 4 uses 14 bytes.
 
 | Offset | Type | Field |
 |--------|------|-------|
@@ -35,8 +38,10 @@ The Info value is ASCII `fw=<firmware>;proto=<protocol>;build=<43b|headless>`. T
 | 7 | u16 | fuel remaining, 0.01 L |
 | 9 | u8 | fuel percent (0-100) |
 | 10 | u16 | economy, 0.1 MPG |
+| 12 | u16 | vehicle speed, 0.1 km/h (protocol 4+); `0xFFFF` means unavailable |
 
 The app derives gallons, °F and range (`gallons × MPG`) with the same formulas as the display. The app has no clock.
+Speed uses the front wheel frame while it is no more than 500 ms old; otherwise it uses the OBD speed response if it is no more than 3 seconds old. If neither source is fresh, speed is unavailable. Older protocols do not provide speed.
 
 ## Commands (1 command byte, optional payload)
 
@@ -56,5 +61,6 @@ Code: `src/ble_telemetry.{h,cpp}` (firmware), `APK/mobile_701/lib/{telemetry,ble
 | 1 | Earlier firmware (firmware version not recorded) | `1.0.4+4`; `1.1.0+5` |
 | 2 | `1.0.0` (`43b` or `headless`) | `1.1.0+5` |
 | 3 | `1.1.0` (`43b` or `headless`) | `1.2.0+6` (add fuel needs protocol 3) |
+| 4 | `1.2.0` (`43b` or `headless`) | `1.3.0+9` (needed for vehicle speed) |
 
-App `1.0.4+4` accepts protocol 1 only. App `1.2.0+6` accepts protocols 1 through 3; the add-fuel dialog is available only with protocol 3 firmware.
+App `1.0.4+4` accepts protocol 1 only. App `1.2.0+6` accepts protocols 1 through 3. App `1.3.0+9` accepts protocols 1 through 4; update older apps before installing protocol 4 firmware. The add-fuel dialog requires protocol 3 or later.

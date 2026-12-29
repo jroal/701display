@@ -62,7 +62,33 @@ void main() {
       v <= Telemetry.protocolVersion;
       v++
     ) {
-      expect(Telemetry.parse([v, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), isNotNull);
+      expect(
+        Telemetry.parse([
+          v,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          if (v >= 4) ...[0, 0],
+        ]),
+        isNotNull,
+      );
     }
+  });
+
+  test('parses speed only in complete protocol 4 packets', () {
+    final old = [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    expect(Telemetry.parse(old)!.speedKmh, isNull);
+    expect(Telemetry.parse([4, ...old.skip(1)]), isNull);
+    expect(Telemetry.parse([4, ...old.skip(1), 0xD2, 0x04])!.speedKmh, 123.4);
+    expect(Telemetry.parse([4, ...old.skip(1), 0, 0])!.speedKmh, 0);
+    expect(Telemetry.parse([4, ...old.skip(1), 0xFF, 0xFF])!.speedKmh, isNull);
   });
 }

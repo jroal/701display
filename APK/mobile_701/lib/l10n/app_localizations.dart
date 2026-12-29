@@ -124,6 +124,66 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settingsTooltip;
 
+  /// No description provided for @tabletLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Tablet dashboard (7-inch landscape)'**
+  String get tabletLayout;
+
+  /// No description provided for @settingSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the setting. Please try again.'**
+  String get settingSaveFailed;
+
+  /// No description provided for @gaugeCoolant.
+  ///
+  /// In en, this message translates to:
+  /// **'COOLANT'**
+  String get gaugeCoolant;
+
+  /// No description provided for @gaugeSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'SPEED'**
+  String get gaugeSpeed;
+
+  /// No description provided for @gaugeRpm.
+  ///
+  /// In en, this message translates to:
+  /// **'ENGINE ×1000'**
+  String get gaugeRpm;
+
+  /// No description provided for @gaugeRpmUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'RPM'**
+  String get gaugeRpmUnit;
+
+  /// No description provided for @speedMph.
+  ///
+  /// In en, this message translates to:
+  /// **'mph'**
+  String get speedMph;
+
+  /// No description provided for @speedKmh.
+  ///
+  /// In en, this message translates to:
+  /// **'km/h'**
+  String get speedKmh;
+
+  /// No description provided for @gaugeFahrenheit.
+  ///
+  /// In en, this message translates to:
+  /// **'°F'**
+  String get gaugeFahrenheit;
+
+  /// No description provided for @gaugeCelsius.
+  ///
+  /// In en, this message translates to:
+  /// **'°C'**
+  String get gaugeCelsius;
+
   /// No description provided for @aboutTitle.
   ///
   /// In en, this message translates to:
@@ -255,6 +315,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'TEMP: {arg1} F'**
   String tempFahrenheit(String arg1);
+
+  /// No description provided for @gearLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'GEAR'**
+  String get gearLabel;
+
+  /// No description provided for @gearNeutralValue.
+  ///
+  /// In en, this message translates to:
+  /// **'N'**
+  String get gearNeutralValue;
 
   /// No description provided for @gearNeutral.
   ///

@@ -18,6 +18,7 @@ void ble_telemetry_pack(const BleSnapshot &s, uint8_t out[BLE_PACKET_SIZE]) {
     put16(7, fuelCl > 0xFFFF ? 0xFFFF : fuelCl);
     out[9] = s.fuelPercent > 100 ? 100 : s.fuelPercent;
     put16(10, mpgX10 > 0xFFFF ? 0xFFFF : mpgX10);
+    put16(12, s.speedTenthsKmh);
 }
 
 #ifndef PC_SIMULATOR

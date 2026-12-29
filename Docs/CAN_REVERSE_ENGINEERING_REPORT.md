@@ -372,7 +372,7 @@ Implementation: [`src/main.cpp:91-97`](../src/main.cpp:91), [`decoder`](../src/m
 
 ## 5. BLE and UI exposure
 
-The firmware consolidates the decoded values into a 12-byte telemetry packet:
+The firmware consolidates the decoded values into a 14-byte protocol 4 telemetry packet:
 
 | Offset | Type | Parameter | Status |
 |---:|---|---|---|
@@ -384,6 +384,7 @@ The firmware consolidates the decoded values into a 12-byte telemetry packet:
 | 7-8 | u16 little-endian | Remaining fuel, 0.01 L | Derived |
 | 9 | u8 | Fuel percent | Derived |
 | 10-11 | u16 little-endian | Economy, 0.1 MPG | Derived |
+| 12-13 | u16 little-endian | Vehicle speed, 0.1 km/h (`0xFFFF` unavailable) | Front wheel, falling back to OBD |
 
 CAN active is true after a valid UDS response was received.
 

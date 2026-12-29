@@ -5,6 +5,16 @@
   "overlayNotificationContent": "Showing fuel range",
   "settingsTitle": "Settings",
   "settingsTooltip": "Settings",
+  "tabletLayout": "Tablet dashboard (7-inch landscape)",
+  "settingSaveFailed": "Could not save the setting. Please try again.",
+  "gaugeCoolant": "COOLANT",
+  "gaugeSpeed": "SPEED",
+  "gaugeRpm": "ENGINE ×1000",
+  "gaugeRpmUnit": "RPM",
+  "speedMph": "mph",
+  "speedKmh": "km/h",
+  "gaugeFahrenheit": "°F",
+  "gaugeCelsius": "°C",
   "aboutTitle": "About",
   "close": "Close",
   "keepDisplayOn": "Keep display ON while using",
@@ -71,6 +81,8 @@
       }
     }
   },
+  "gearLabel": "GEAR",
+  "gearNeutralValue": "N",
   "gearNeutral": "GEAR: N",
   "gearNumber": "GEAR: {arg1}",
   "@gearNumber": {

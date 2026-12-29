@@ -132,7 +132,9 @@ On first launch, allow the Bluetooth ("Nearby devices") permission when asked. I
 
 ## 7. Display screen reference
 
-The 4.3" display and the Android app show the same layout.
+The 4.3" display and the default Android phone layout show the same layout. In the app, Settings also offers a tablet layout for a 7-inch landscape screen, with round speed, RPM and coolant gauges. It retains the fuel, gear, economy, range, status and control functions below.
+
+The tablet coolant gauge is blue below 160 °F, green from 160 °F, yellow from 225 °F and red from 240 °F. The thresholds remain the same when metric units are selected. Speed uses the front wheel when available, otherwise OBD speed; `--` means speed is unavailable. Speed requires protocol 4 firmware. The speed and temperature gauges are supplementary and should not replace the motorcycle's factory instruments.
 
 | Element | Location | Meaning |
 |---|---|---|
@@ -221,6 +223,7 @@ Tap the **gear icon** at the top right to open **Settings**:
 | **Keep display ON while using** | Keeps the phone/tablet screen awake while the app is open. |
 | **Show fuel range over other apps** | Shows a small floating fuel-range window while the app is in the background (for example while using navigation). Android will ask for the "display over other apps" permission the first time. |
 | **Units** | Sets English or Metric units.|
+| **Tablet dashboard (7-inch landscape)** | Selects the optional round-gauge tablet layout; off by default. The choice is remembered. |
 | **About** | Opens a dialog listing the app version, the BLE protocol range the app supports, and, when connected, the display's firmware version, build (`43b` or `headless`) and BLE protocol version. |
 | **701 display to connect to** | Choose **Any (first one found)** or a specific display (`Husky701-XXXXXX`, with address and signal strength). The choice is remembered. A saved display that is out of range is shown as "Not in range". |
 
@@ -234,11 +237,11 @@ Video demonstration of Android app settings: [https://youtu.be/zHuzSz7Xirc](http
 
 Three versions are tracked so the parts work together:
 
-- **ESP32 Firmware version** (for example `1.0.0`), the same number for both builds, with a build tag of `43b` or `headless`.
-- **BLE protocol version** (currently **2**), bumped whenever the Bluetooth interface changes. History is in [Docs/BLE_Protocol.md](Docs/BLE_Protocol.md). Both the ESP32 BLE server and the Android BLE client must support the same protocol to function properly.
-- **Android App version** (for example `1.1.0+5`).
+- **ESP32 Firmware version** (currently `1.2.0`), the same number for both builds, with a build tag of `43b` or `headless`.
+- **BLE protocol version** (currently **4**), bumped whenever the Bluetooth interface changes. History is in [Docs/BLE_Protocol.md](Docs/BLE_Protocol.md). Both the ESP32 BLE server and the Android BLE client must support the same protocol to function properly.
+- **Android App version** (currently `1.3.0+9`).
 
-The Android app accepts protocol versions 1 to 2. If the ESP32 firmware reports a protocol version the app does not support, update the app (or the firmware) so the versions are compatible. If you have issues you can check the **About** dialogs after updating either side.
+The current Android app accepts protocol versions 1 to 4. Older app versions that support only protocols 1–3 must be updated before using protocol 4 firmware. If the ESP32 firmware reports a protocol version the app does not support, update the app (or the firmware) so the versions are compatible. If you have issues you can check the **About** dialogs after updating either side.
 
 [Back to Table of Contents](#contents)
 

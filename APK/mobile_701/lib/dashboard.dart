@@ -11,9 +11,11 @@ import 'ble_client.dart';
 import 'l10n/app_localizations.dart';
 import 'range_overlay.dart';
 import 'telemetry.dart';
+import 'tablet_gauge.dart';
 import 'units.dart';
 
 const _keepOnKey = 'keep_display_on';
+const _tabletLayoutKey = 'tablet_layout';
 
 // Palette and layout mirror UI_Layout_Init() in the ESP32 firmware (800x480).
 const _bg = Color(0xFF101820);
@@ -25,6 +27,8 @@ const _yellow = Color(0xFFF1C40F);
 const _red = Color(0xFFE74C3C);
 
 const double _w = 800, _h = 480;
+// Wider tablet canvas so the gauges use the full width of a 1024x600 screen.
+const double _tabletW = 890;
 const double _rpmMaxScale = 10000, _rpmPeak = 8000, _rpmRedline = 9000;
 
 class Dashboard extends StatefulWidget {
@@ -113,6 +117,7 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
   }
 
   bool _keepOn = false;
+  bool _tabletLayout = false;
   UnitSystem _units = UnitSystem.imperial;
 
   Future<void> _setWakelock(bool on) async {
@@ -131,11 +136,20 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
       if (!mounted) return;
       setState(() {
         _keepOn = v;
+        _tabletLayout = prefs.getBool(_tabletLayoutKey) ?? false;
         _units = UnitSystem.fromName(prefs.getString(UnitSystem.prefsKey));
         _overlayEnabled = overlayOn;
       });
       _setWakelock(v);
     } catch (_) {}
+  }
+
+  Future<void> _setTabletLayout(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!await prefs.setBool(_tabletLayoutKey, value)) {
+      throw StateError('Could not save tablet dashboard setting');
+    }
+    if (mounted) setState(() => _tabletLayout = value);
   }
 
   Future<void> _setUnits(UnitSystem u) async {
@@ -261,6 +275,25 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
                     CheckboxListTile(
                       contentPadding: EdgeInsets.zero,
                       controlAffinity: ListTileControlAffinity.leading,
+                      title: Text(l10n.tabletLayout),
+                      value: _tabletLayout,
+                      onChanged: (v) async {
+                        try {
+                          await _setTabletLayout(v ?? false);
+                          if (ctx.mounted) setDialog(() {});
+                        } catch (e) {
+                          debugPrint('Saving tablet layout failed: $e');
+                          if (ctx.mounted) {
+                            ScaffoldMessenger.of(ctx).showSnackBar(
+                              SnackBar(content: Text(l10n.settingSaveFailed)),
+                            );
+                          }
+                        }
+                      },
+                    ),
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
                       title: Text(l10n.keepDisplayOn),
                       value: _keepOn,
                       onChanged: (v) {
@@ -337,11 +370,13 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
               child: FittedBox(
                 fit: BoxFit.contain,
                 child: SizedBox(
-                  width: _w,
+                  width: _tabletLayout ? _tabletW : _w,
                   height: _h,
                   child: ListenableBuilder(
                     listenable: widget.ble,
-                    builder: (context, _) => _canvas(widget.ble),
+                    builder: (context, _) => _tabletLayout
+                        ? _tabletCanvas(widget.ble)
+                        : _canvas(widget.ble),
                   ),
                 ),
               ),
@@ -389,6 +424,218 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
     return Positioned(
       left: _w / 2 + dx - w / 2,
       top: _h / 2 + dy - h / 2,
+      width: w,
+      height: h,
+      child: Center(child: child),
+    );
+  }
+
+  Widget _tabletCanvas(BleClient ble) {
+    final l10n = AppLocalizations.of(context);
+    final t = ble.telemetry;
+    final live = ble.connected;
+    final metric = _units == UnitSystem.metric;
+    final temp = t.tempFahrenheit;
+    final speed = live && t.speedKmh != null
+        ? (metric ? t.speedKmh! : t.speedKmh! / 1.609344)
+        : null;
+    final rpmColor = t.rpm < _rpmPeak
+        ? _green
+        : (t.rpm < _rpmRedline ? _yellow : _red);
+    final stand = switch (t.sideStand) {
+      1 => l10n.standDown,
+      2 => l10n.standUp,
+      _ => l10n.standUnknown,
+    };
+    final standColor = switch (t.sideStand) {
+      1 => _red,
+      2 => _green,
+      _ => _cyan,
+    };
+    final abs = t.absMode == 2
+        ? l10n.absOff
+        : (t.absMode == 1 ? l10n.absOffRoad : l10n.absOn);
+    return Stack(
+      children: [
+        Positioned(
+          left: 8,
+          top: 6,
+          child: _label(
+            ble.status == BleStatus.scanning && ble.scanSeen > 0
+                ? l10n.bleScanningWithCount(ble.scanSeen)
+                : _statusText(l10n, ble.status),
+            14,
+            live ? _green : _yellow,
+          ),
+        ),
+        _at(260, 8, 220, 32, _fuelBar(t.fuelPercent, l10n)),
+        _at(
+          260,
+          42,
+          220,
+          20,
+          FittedBox(
+            child: SizedBox(width: 300, height: 30, child: _fuelMarkers(l10n)),
+          ),
+        ),
+        _at(500, 12, 130, 40, _resetButton(live, l10n)),
+        _at(
+          638,
+          12,
+          206,
+          40,
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => showAddFuelDialog(context, ble, _units),
+            child: _label(
+              metric
+                  ? l10n.fuelLiters(t.fuelLiters.toStringAsFixed(1))
+                  : l10n.fuelGallons(t.fuelGallons.toStringAsFixed(2)),
+              27,
+              _text,
+            ),
+          ),
+        ),
+        _at(
+          2,
+          32,
+          244,
+          244,
+          TabletGauge(
+            label: l10n.gaugeCoolant,
+            unit: metric ? l10n.gaugeCelsius : l10n.gaugeFahrenheit,
+            value: temp,
+            valueText: _units.fahrenheitToDisplay(temp).toStringAsFixed(0),
+            min: 80,
+            max: 280,
+            color: coolantGaugeColor(temp),
+            bands: const [
+              GaugeBand(160, coolantBlue),
+              GaugeBand(225, coolantGreen),
+              GaugeBand(240, coolantYellow),
+              GaugeBand(280, coolantRed),
+            ],
+            tickLabel: (v) => _units.fahrenheitToDisplay(v).toStringAsFixed(0),
+          ),
+        ),
+        _at(
+          248,
+          68,
+          320,
+          320,
+          TabletGauge(
+            label: l10n.gaugeSpeed,
+            unit: metric ? l10n.speedKmh : l10n.speedMph,
+            value: speed,
+            valueText: speed?.toStringAsFixed(0) ?? '--',
+            min: 0,
+            max: metric ? 200 : 120,
+            color: _cyan,
+            bands: [GaugeBand(metric ? 200 : 120, _cyan)],
+            tickLabel: (v) => v.toStringAsFixed(0),
+          ),
+        ),
+        _at(
+          569,
+          68,
+          320,
+          320,
+          TabletGauge(
+            label: l10n.gaugeRpm,
+            unit: l10n.gaugeRpmUnit,
+            value: t.rpm.toDouble(),
+            valueText: t.rpm.toString(),
+            min: 0,
+            max: _rpmMaxScale,
+            color: rpmColor,
+            bands: const [
+              GaugeBand(_rpmPeak, _green),
+              GaugeBand(_rpmRedline, _yellow),
+              GaugeBand(_rpmMaxScale, _red),
+            ],
+            tickLabel: (v) => (v / 1000).toStringAsFixed(0),
+          ),
+        ),
+        _at(2, 280, 244, 30, _label(l10n.gearLabel, 30, _gold)),
+        _at(
+          2,
+          312,
+          244,
+          160,
+          _label(
+            t.gear == 0 ? l10n.gearNeutralValue : '${t.gear}',
+            160,
+            _gold,
+          ),
+        ),
+        _at(
+          248,
+          398,
+          320,
+          34,
+          _label(
+            metric
+                ? l10n.economyMetric(
+                    t.mpg > 0
+                        ? _units.economyToDisplay(t.mpg).toStringAsFixed(1)
+                        : '--',
+                  )
+                : l10n.economy(t.mpg.toStringAsFixed(1)),
+            30,
+            _gold,
+          ),
+        ),
+        _at(
+          569,
+          398,
+          320,
+          34,
+          _label(
+            t.mpg > 0
+                ? (metric ? l10n.rangeKmLabel : l10n.rangeMilesLabel)(
+                    _units.milesToDisplay(t.rangeMiles).toStringAsFixed(0),
+                  )
+                : (metric ? l10n.rangeUnknownKmLabel : l10n.rangeUnknownLabel),
+            30,
+            _gold,
+          ),
+        ),
+        Positioned(left: 256, bottom: 12, child: _label(stand, 20, standColor)),
+        Positioned(left: 420, bottom: 12, child: _label(abs, 20, _cyan)),
+        Positioned(
+          left: 590,
+          bottom: 12,
+          child: _label(l10n.offRoadAbs, 20, _cyan),
+        ),
+        Positioned(
+          left: 735,
+          bottom: 4,
+          width: 65,
+          height: 36,
+          child: FittedBox(
+            child: Switch(
+              value: t.offroadAbsRequested,
+              onChanged: live ? ble.setOffroadAbs : null,
+            ),
+          ),
+        ),
+        Positioned(
+          right: 12,
+          bottom: 12,
+          child: _label(
+            l10n.canLabel,
+            20,
+            live && t.canActive ? _green : _yellow,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _at(double left, double top, double w, double h, Widget child) {
+    return Positioned(
+      left: left,
+      top: top,
       width: w,
       height: h,
       child: Center(child: child),

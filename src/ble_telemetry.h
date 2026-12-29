@@ -6,7 +6,7 @@
 // Full protocol description: Docs/BLE_Protocol.md
 //
 // Service  : 7a010000-701d-4a5e-9f3b-0701d15b1e00
-//  TELEMETRY (read|notify) : 12-byte little-endian packet, see BleSnapshot / ble_telemetry_pack()
+//  TELEMETRY (read|notify) : 14-byte little-endian packet, see BleSnapshot / ble_telemetry_pack()
 //  COMMAND   (write)       : command byte (+ payload), 0x01 = reset fuel (same as the on-screen Reset button),
 //                            0x04 + u16 LE (0.01 L) = add fuel
 //  INFO      (read)        : ASCII "fw=<version>;proto=<n>;build=<variant>"
@@ -24,17 +24,18 @@
 //  1 = initial 12-byte telemetry + commands 0x01-0x03
 //  2 = adds read-only INFO characteristic (firmware version, build variant)
 //  3 = adds command 0x04 (add fuel, u16 payload in 0.01 L)
-#define BLE_PROTOCOL_VERSION     3
+//  4 = adds vehicle speed (u16, 0.1 km/h; 0xFFFF unavailable)
+#define BLE_PROTOCOL_VERSION     4
 
 // Firmware version: increment on every release of either build variant.
-#define FIRMWARE_VERSION         "1.1.0"
+#define FIRMWARE_VERSION         "1.2.0"
 #ifdef HEADLESS_BUILD
 #define FIRMWARE_VARIANT         "headless"
 #else
 #define FIRMWARE_VARIANT         "43b"
 #endif
 
-#define BLE_PACKET_SIZE           12
+#define BLE_PACKET_SIZE           14
 #define BLE_CMD_RESET_FUEL       0x01
 #define BLE_CMD_OFFROAD_ABS_ON   0x02
 #define BLE_CMD_OFFROAD_ABS_OFF  0x03
@@ -52,6 +53,7 @@ struct BleSnapshot {
     uint8_t  fuelPercent; // 0..100
     float    mpg;
     bool     offroadAbsRequested = false; // user setting stored on the ESP32 (flags bit 5)
+    uint16_t speedTenthsKmh = 0xFFFF;
 };
 
 typedef void (*BleSnapshotFn)(BleSnapshot &out);

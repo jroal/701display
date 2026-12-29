@@ -25,6 +25,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTooltip => 'Settings';
 
   @override
+  String get tabletLayout => 'Tablet dashboard (7-inch landscape)';
+
+  @override
+  String get settingSaveFailed =>
+      'Could not save the setting. Please try again.';
+
+  @override
+  String get gaugeCoolant => 'COOLANT';
+
+  @override
+  String get gaugeSpeed => 'SPEED';
+
+  @override
+  String get gaugeRpm => 'ENGINE ×1000';
+
+  @override
+  String get gaugeRpmUnit => 'RPM';
+
+  @override
+  String get speedMph => 'mph';
+
+  @override
+  String get speedKmh => 'km/h';
+
+  @override
+  String get gaugeFahrenheit => '°F';
+
+  @override
+  String get gaugeCelsius => '°C';
+
+  @override
   String get aboutTitle => 'About';
 
   @override
@@ -101,6 +132,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String tempFahrenheit(String arg1) {
     return 'TEMP: $arg1 F';
   }
+
+  @override
+  String get gearLabel => 'GEAR';
+
+  @override
+  String get gearNeutralValue => 'N';
 
   @override
   String get gearNeutral => 'GEAR: N';

@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include "speed_telemetry.h"
 
 // --- Identify and Isolate Environment Framework Toolchains ---
 #ifdef PC_SIMULATOR
@@ -103,7 +104,7 @@ static constexpr uint32_t WHEEL_SPEED_CAN_ID = 0x12B;
 #ifndef FRONT_WHEEL_COUNTS_PER_KMH
 #define FRONT_WHEEL_COUNTS_PER_KMH 17.77f
 #endif
-static constexpr unsigned long WHEEL_SPEED_STALE_MS = 500;
+static constexpr unsigned long WHEEL_SPEED_STALE_MS = SPEED_WHEEL_STALE_MS;
 static constexpr unsigned long WHEEL_SPEED_MAX_GAP_MS = 200;
 const uint16_t ENGINE_RUN_RPM_THRESHOLD = 500;      // RPM above which the engine is considered running
 #ifndef PC_SIMULATOR
@@ -134,6 +135,12 @@ struct BikeMetrics {
     uint8_t absModeStatus = 0;
     uint8_t sideStandStatus = 0; // 0 = unknown, 1 = down, 2 = up
     bool offroadAbsRequested = false; // User setting, persisted in NVM
+    bool wheelSpeedSeen = false;
+    uint32_t wheelSpeedTime = 0;
+    uint16_t wheelSpeedTenthsKmh = 0;
+    bool obdSpeedSeen = false;
+    uint32_t obdSpeedTime = 0;
+    uint16_t obdSpeedTenthsKmh = 0;
 };
 volatile BikeMetrics liveData;
 
@@ -1141,6 +1148,9 @@ void CANProcessingLoop(void * pvParameters) {
                 unsigned long now = millis();
                 uint16_t rawFront = (static_cast<uint16_t>(rx_msg.data[0]) << 8) | rx_msg.data[1];
                 float frontKmh = rawFront / FRONT_WHEEL_COUNTS_PER_KMH;
+                liveData.wheelSpeedSeen = true;
+                liveData.wheelSpeedTime = now;
+                liveData.wheelSpeedTenthsKmh = static_cast<uint16_t>(frontKmh * 10.0f + 0.5f);
                 if (wheelSpeedSeen && now - lastWheelFrameMs <= WHEEL_SPEED_MAX_GAP_MS) {
                     liveData.distanceTraveledKm += frontKmh * (now - lastWheelFrameMs) / 3600000.0f;
                 }
@@ -1209,6 +1219,9 @@ void CANProcessingLoop(void * pvParameters) {
                 }
                 else if (rx_msg.data[2] == 0x0D) {
                     uint8_t currentSpeedKmh = rx_msg.data[3]; 
+                    liveData.obdSpeedSeen = true;
+                    liveData.obdSpeedTime = millis();
+                    liveData.obdSpeedTenthsKmh = static_cast<uint16_t>(currentSpeedKmh) * 10;
                     absLastSpeed = currentSpeedKmh;
                     if (currentSpeedKmh > 0) absMoved = true;
                     
@@ -1996,6 +2009,9 @@ static void ble_get_snapshot(BleSnapshot &out) {
     out.offroadAbsRequested = liveData.offroadAbsRequested;
     out.fuelLiters = liveData.fuelRemaining;
     out.mpg = liveData.currentMPG;
+    out.speedTenthsKmh = select_vehicle_speed(
+        millis(), liveData.wheelSpeedSeen, liveData.wheelSpeedTime, liveData.wheelSpeedTenthsKmh,
+        liveData.obdSpeedSeen, liveData.obdSpeedTime, liveData.obdSpeedTenthsKmh);
     xSemaphoreGive(dataMutex);
 
     float percent = (out.fuelLiters / TOTAL_FUEL_CAPACITY) * 100.0f + 0.5f;

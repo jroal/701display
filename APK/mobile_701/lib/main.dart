@@ -22,6 +22,11 @@ void overlayMain() {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await configureSystemUi();
+  runApp(const Mobile701App());
+}
+
+Future<void> configureSystemUi() async {
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.landscapeLeft,
     DeviceOrientation.landscapeRight,
@@ -31,7 +36,6 @@ Future<void> main() async {
     SystemUiMode.manual,
     overlays: [SystemUiOverlay.bottom],
   );
-  runApp(const Mobile701App());
 }
 
 class Mobile701App extends StatefulWidget {

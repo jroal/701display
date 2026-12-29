@@ -2,10 +2,10 @@
 /// and mirrors ble_telemetry_pack() in the ESP32 firmware.
 class Telemetry {
   static const int packetSize = 12;
+  static const int speedPacketSize = 14;
 
   /// Highest BLE protocol version this app understands (see Docs/BLE_Protocol.md).
-  /// Versions 1..protocolVersion share the same telemetry packet layout.
-  static const int protocolVersion = 3;
+  static const int protocolVersion = 4;
   static const int minProtocolVersion = 1;
 
   /// Must match TOTAL_FUEL_CAPACITY in the firmware.
@@ -25,6 +25,7 @@ class Telemetry {
     this.fuelPercent = 0,
     this.mpg = 0,
     this.offroadAbsRequested = false,
+    this.speedKmh,
   });
 
   final int rpm;
@@ -37,6 +38,7 @@ class Telemetry {
   final int fuelPercent;
   final double mpg;
   final bool offroadAbsRequested; // user setting stored on the ESP32
+  final double? speedKmh; // null when unsupported or unavailable
 
   double get fuelGallons => fuelLiters * litersToGallons;
   double get tempFahrenheit => coolantTempC * 9.0 / 5.0 + 32.0;
@@ -46,7 +48,8 @@ class Telemetry {
   static Telemetry? parse(List<int> data) {
     if (data.length < packetSize ||
         data[0] < minProtocolVersion ||
-        data[0] > protocolVersion) {
+        data[0] > protocolVersion ||
+        (data[0] >= 4 && data.length < speedPacketSize)) {
       return null;
     }
     int u16(int i) => data[i] | (data[i + 1] << 8);
@@ -67,6 +70,9 @@ class Telemetry {
       fuelPercent: data[9].clamp(0, 100),
       mpg: u16(10) / 10.0,
       offroadAbsRequested: (flags & 0x20) != 0,
+      speedKmh: data[0] >= 4 && u16(12) != 0xFFFF
+          ? u16(12) / 10.0
+          : null,
     );
   }
 }
