@@ -42,7 +42,8 @@ Telemetry demoTelemetry(
   return Telemetry(
     rpm: rpm.round(),
     coolantTempC: ((coolantF - 32) * 5 / 9).round(),
-    gear: (speedKmh / 32).ceil().clamp(0, 6),
+    // Equal speed bands for N (0) then 1-6, so neutral stays readable.
+    gear: (speedKmh / (193.1 / 7)).floor().clamp(0, 6),
     canActive: true,
     sideStand: 2,
     fuelLiters: fuelLiters,
