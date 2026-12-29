@@ -77,7 +77,7 @@ The 4 wires you need are the same 4 wires at the OBD port. The CAN bus runs at *
 
 The OBD connector pinout and wiring diagram is shown below. This is for the headless version showing a simple harness (not the T harness). 
 
-<img width="549" height="875" alt="image" src="https://github.com/user-attachments/assets/b797e9c5-e69a-41de-ac67-fb9a060ec773" />
+<img width="100%" alt="image" src="https://github.com/user-attachments/assets/b797e9c5-e69a-41de-ac67-fb9a060ec773" />
 
 
 You can make a T harness that leaves an OBD plug available for a scan tool or other devices to use. Optionally, you can simply connect the ESP32 as shown in the wiring diagram above. 
