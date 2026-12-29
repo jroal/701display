@@ -34,7 +34,7 @@ There are two hardware options. Both run the same CAN/fuel logic and both broadc
 | Touch settings | Yes (fuel reset, off-road ABS, clock) | No (use the app) |
 | Real-time clock, SD logging | Yes | No |
 
-The Android app (a phone or motorcycle tablet) shows the same dashboard as the 4.3" screen and can change the same settings.
+The Android app (a phone or motorcycle tablet) shows the same dashboard as the 4.3" screen and can change the same settings. There is also a tablet UI mode in the Android app which adds vehicle speed and different UI elements.
 
 ## 2. What you need
 
