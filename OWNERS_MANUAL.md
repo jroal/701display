@@ -229,7 +229,11 @@ Tap the **gear icon** at the top right to open **Settings**:
 | **About** | Opens a dialog listing the app version, the BLE protocol range the app supports, and, when connected, the display's firmware version, build (`43b` or `headless`) and BLE protocol version. |
 | **701 display to connect to** | Choose **Any (first one found)** or a specific display (`Husky701-XXXXXX`, with address and signal strength). The choice is remembered. A saved display that is out of range is shown as "Not in range". |
 
-Use this app as the only display for the **headless** build, and as the place to read its versions.
+Use this app as the only display for the **headless** build, and as the place to read its versions. The app works with all ESP32 variants (display or headless).
+
+Tablet display option.
+<img width="1024" height="600" alt="Screenshot_1798562950" src="https://github.com/user-attachments/assets/8be37cb7-9f1e-4ba7-92c6-a632cca5ea2d" />
+
 
 Video demonstration of Android app settings: [https://youtu.be/zHuzSz7Xirc](https://youtu.be/zHuzSz7Xirc)
 
