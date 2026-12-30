@@ -45,7 +45,7 @@ The app also has an optional dashboard for 7" landscape tablets, enabled in its 
 Google Play Store Listing: [https://play.google.com/store/apps/details?id=com.jroal.mobile_701_display](https://play.google.com/store/apps/details?id=com.jroal.mobile_701_display) 
 
 
-# Questionms & Answers
+# Questions & Answers
 
 <details>
 <summary><strong>Is the Android app Android Auto compatible?</strong></summary>
