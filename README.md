@@ -45,6 +45,50 @@ The app also has an optional dashboard for 7" landscape tablets, enabled in its 
 Google Play Store Listing: [https://play.google.com/store/apps/details?id=com.jroal.mobile_701_display](https://play.google.com/store/apps/details?id=com.jroal.mobile_701_display) 
 
 
+# Questionms & Answers
+
+<details>
+<summary><strong>Is the Android app Android Auto compatible?</strong></summary>
+
+No. Google strictly blocks custom live-gauge dashboards from the Play Store—meaning an official Play Store release is limited to host-rendered, refresh-throttled templates (such as GridTemplate or PaneTemplate), while custom 20 Hz gauges require Android Auto Developer Mode ("Unknown sources") and sideloading.
+</details>
+
+<details>
+<summary><strong>Does this keep the offroad ABS “on” through key cycles or do you have to do it every time?</strong></summary>
+
+Yes! It retains your off-road ABS selection through power cycles. Keep in mind that you must select the ABS mode (ON, or off-road), then key OFF, wait until the bike powers down (a few seconds), then when you key back ON the new mode is initiated. Once you engage off-road mode in the prior key cycle, if will power up in your off-road mode until you change your selection and key OFF again. 
+</details>
+
+<details>
+<summary><strong>IIs there an iOS app?</strong></summary>
+
+No. There are no iOS motorcycle tablets I am aware of. It is also a bad idea to mount your main phone to the handlebars as it damages the OIS in the camera not to mention risk of damage to your phone when riding. Better to get an inexpensive Android phone for this and keep your main phone safe. I tested this on an ancient Moto Z2 Play phone from 2017 and it worked great. If you have an old iPhone and wanted to use it for this and iOS app could be created. I don't develop in iOS and I don't own any Apple products to develop and test with. The project is open source and I did develop the Android app using Flutter so making an iOS app should be fairly easy and heavily leverage the work already done. Source repo: [https://github.com/jroal/701display](https://github.com/jroal/701display)
+</details>
+
+<details>
+<summary><strong>Can it be switched to Metric?</strong></summary>
+
+Yes. Click the gear icon top right and switch between English and Metric.
+</details>
+
+<details>
+<summary><strong>Will it work on the 701 Long Range?</strong></summary>
+
+Somewhat. The fuel remaining will be wrong. If this becomes a desire, I could fairly easily facilitate that. If you want this, add an issue to the issues list: [https://github.com/jroal/701display/issues](https://github.com/jroal/701display/issues)
+</details>
+
+<details>
+<summary><strong>Will it still work on a modified engine?</strong></summary>
+
+Not well. It depends on a speed-density model based on the stock engine. Today the VE map is embedded in the code. I have considered supporting alternate VE maps in the future if this is needed.
+</details>
+
+<details>
+<summary><strong>How accurate it the fuel quantity and economy?</strong></summary>
+
+In my testing on a stock 2023 US 701 Enduro it is about 4% towards the pessimistic side (meaning is estimates about 4% more fuel consumption than actual. I considered adjusting the VE maps to make it more accurate but it is likely better this way. 4% is much better than a fuel level gauge and this gives quantity (which is what you really want) versus just level from a fuel level gauge.
+</details>
+
 # DISCLAIMER OF WARRANTY & LIMITATION OF LIABILITY
 
 IMPORTANT: READ BEFORE USING THIS HARDWARE, FIRMWARE, OR APPLICATION.
