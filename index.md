@@ -82,7 +82,7 @@ Yes! It retains your off-road ABS selection through power cycles. Keep in mind t
 </details>
 
 <details>
-<summary><strong>IIs there an iOS app?</strong></summary>
+<summary><strong>Is there an iOS app?</strong></summary>
 
 No. There are no iOS motorcycle tablets I am aware of. It is also a bad idea to mount your main phone to the handlebars as it damages the OIS in the camera not to mention risk of damage to your phone when riding. Better to get an inexpensive Android phone for this and keep your main phone safe. I tested this on an ancient Moto Z2 Play phone from 2017 and it worked great. If you have an old iPhone and wanted to use it for this and iOS app could be created. I don't develop in iOS and I don't own any Apple products to develop and test with. The project is open source and I did develop the Android app using Flutter so making an iOS app should be fairly easy and heavily leverage the work already done. Source repo: [https://github.com/jroal/701display](https://github.com/jroal/701display)
 </details>
