@@ -64,6 +64,19 @@ Headless version (end user)
 | Sumitomo HM 090 OBD Connector set | [https://www.amazon.com/dp/B0FCLJP2ZY](https://www.amazon.com/dp/B0FCLJP2ZY) |
 | Shielded, double twisted pair wiring | [https://www.amazon.com/dp/B0FHPGN8M7](https://www.amazon.com/dp/B0FHPGN8M7) |
 
+Both versions of the ESP32 hardware we used are not sealed so you will need to seal them. We used plastic enclosures for this. Here are some photos of the headless version which we installed in the left front plastic where the tool box was.
+
+<img width="450" height="600" alt="image" src="https://github.com/user-attachments/assets/4d93b583-193d-4ec6-b606-86df9d04a06b" />
+
+<img width="450" height="600" alt="image" src="https://github.com/user-attachments/assets/12de7171-95b4-4434-9609-997ea8a2bbb6" />
+
+We used a Pelican 1010 Micro Case for the headless version. We drilled a hole for the wires and used a grommet to seal the wire harness hole.
+
+I struggled to find a decent enclosure for the display version. I had to cut the back off of a larger enclosure and glue a plastic back on it. Then I drilled a hole for the harness and used a grommet to seal it. I also have the harness hole pointing down to reduce the likelihood of water entry. I started with this enclosure: [https://www.amazon.com/dp/B07PK8K8S2](https://www.amazon.com/dp/B07PK8K8S2).
+
+<img width="988" height="744" alt="image" src="https://github.com/user-attachments/assets/f19a12c9-eb04-46e2-8c69-0355600f7db1" />
+
+
 [Back to Table of Contents](#contents)
 
 ## 3. Wiring
