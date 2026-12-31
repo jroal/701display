@@ -111,6 +111,11 @@ Not well. It depends on a speed-density model based on the stock engine. Today t
 In my testing on a stock 2023 US 701 Enduro it is generally within about 5%. I considered adjusting the VE maps to make it more accurate but it is likely better this way. 5% is much better than a fuel level gauge and this gives quantity (which is what you really want) versus just level from a fuel level gauge. The accuracy of the VE map can be different in different areas so results may vary.
 </details>
 
+<details>
+<summary><strong>Does it support languages other than English?</strong></summary>
+
+No, at least not currently. I did develop the Android app using the strings resource file structure to support languages easily. This makes it very easy to add multiple languages as desired. I only implemented English so far. If there is a language you want added, and you are willing to create the translated strings, add an issue to the issues list: [https://github.com/jroal/701display/issues](https://github.com/jroal/701display/issues) I learned the hard way while developing another app that it is important for a user who knows both English and the other language, as well as the function and context of the app, to do the translations. 
+</details>
 
 
 # DISCLAIMER OF WARRANTY & LIMITATION OF LIABILITY
