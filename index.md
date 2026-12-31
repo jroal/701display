@@ -108,7 +108,7 @@ Not well. It depends on a speed-density model based on the stock engine. Today t
 <details>
 <summary><strong>How accurate it the fuel quantity and economy?</strong></summary>
 
-In my testing on a stock 2023 US 701 Enduro it is about 4% towards the pessimistic side (meaning is estimates about 4% more fuel consumption than actual. I considered adjusting the VE maps to make it more accurate but it is likely better this way. 4% is much better than a fuel level gauge and this gives quantity (which is what you really want) versus just level from a fuel level gauge.
+In my testing on a stock 2023 US 701 Enduro it is generally within about 5%. I considered adjusting the VE maps to make it more accurate but it is likely better this way. 5% is much better than a fuel level gauge and this gives quantity (which is what you really want) versus just level from a fuel level gauge. The accuracy of the VE map can be different in different areas so results may vary.
 </details>
 
 
